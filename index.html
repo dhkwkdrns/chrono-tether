@@ -9376,6 +9376,26 @@
 
   // Input Handlers
   window.addEventListener('keydown', (e) => {
+    // Ignore global game hotkeys, Tab codex toggle, and cheat listener while typing in inputs or auth/feedback modals
+    const _tgt = e.target;
+    const _isTypingField = _tgt && (
+      _tgt.tagName === 'INPUT' ||
+      _tgt.tagName === 'TEXTAREA' ||
+      _tgt.tagName === 'SELECT' ||
+      _tgt.isContentEditable
+    );
+    const _ovAuth = document.getElementById('overlay-auth');
+    const _ovFb = document.getElementById('overlay-feedback');
+    const _authOpen = _ovAuth && !_ovAuth.classList.contains('hidden');
+    const _fbOpen = _ovFb && !_ovFb.classList.contains('hidden');
+    if (_isTypingField || _authOpen || _fbOpen) {
+      if (e.code === 'Escape') {
+        if (_authOpen) _ovAuth.classList.add('hidden');
+        else if (_fbOpen) _ovFb.classList.add('hidden');
+      }
+      return;
+    }
+
     // Secret Cheat Listener: typing 'clxm' (or Korean '치트' on 2-beolsik) opens Dev Mode anywhere!
     if (!e.repeat) {
       if (e.code && e.code.startsWith('Key') && e.code.length === 4) {
