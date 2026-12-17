@@ -114,6 +114,10 @@
   .mod-chip span.lv { color: var(--gold); }
 
   /* Skill / Touch Action Bar */
+  .modules-strip { display: none !important; }
+  @media (min-width: 769px) {
+    .action-bar { display: none !important; }
+  }
   .action-bar {
     position: absolute; bottom: 14px; right: 14px;
     display: flex; gap: 8px; align-items: center; z-index: 10;
@@ -148,6 +152,26 @@
     height: 11px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(251, 113, 133, 0.55);
     border-radius: 99px; overflow: hidden;
   }
+  .bar-trail {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 100%;
+    background: rgba(254, 240, 138, 0.82);
+    border-radius: inherit;
+    transition: width 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .boss-trail {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.78);
+    border-radius: inherit;
+    transition: width 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .bar-wrap, .boss-track { position: relative; }
+  .bar-fill, .boss-fill { position: relative; z-index: 1; }
   .boss-fill {
     height: 100%; background: linear-gradient(90deg, #e11d48, #fb7185, #fbbf24);
     width: 100%; transition: width 0.1s linear;
@@ -1419,6 +1443,63 @@
     margin: 10px 0;
     text-align: left;
   }
+  .fb-card {
+    width: min(460px, 92vw);
+    max-height: 88vh;
+    overflow-y: auto;
+    text-align: left;
+  }
+  .fb-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 8px 0;
+  }
+  .fb-cat-btn {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    color: #cbd5e1;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .fb-cat-btn.active {
+    border-color: #fde047;
+    background: rgba(251, 191, 36, 0.18);
+    color: #fde047;
+  }
+  .fb-list {
+    margin-top: 10px;
+    max-height: 155px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .fb-item {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(94, 234, 212, 0.22);
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-size: 11.5px;
+    color: #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .fb-del {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 0 3px;
+  }
+  .fb-del:hover { color: #fb7185; }
   .auth-status {
     font-size: 11.5px;
     font-weight: 700;
@@ -1485,7 +1566,7 @@
     <div class="hud-group">
       <div class="pill" title="체력 및 위상 보호막">
         <span style="color:#fb7185">♥</span>
-        <div class="bar-wrap" id="hp-bar-wrap" role="progressbar" aria-label="플레이어 체력" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="hp-fill" class="bar-fill bar-hp" style="width:100%"></div></div>
+        <div class="bar-wrap" id="hp-bar-wrap" role="progressbar" aria-label="플레이어 체력" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="hp-trail" class="bar-trail" style="width:100%"></div><div id="hp-fill" class="bar-fill bar-hp" style="width:100%"></div></div>
         <span id="hp-text">100</span>
         <span id="shield-pip" title="이지스 위상 보호막 활성 (피격 1회 무효화)" style="display:none;color:#38bdf8;font-size:12px;">🛡️</span>
       </div>
@@ -1520,7 +1601,7 @@
       <span style="display:inline-flex;align-items:center;"><img class="boss-portrait" id="boss-portrait-img" src="data:image/jpeg;base64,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" alt="Boss" /><span id="boss-name">◆ AEON WEAVER</span></span>
       <span id="boss-hp-num">100%</span>
     </div>
-    <div class="boss-track"><div class="boss-fill" id="boss-fill"></div></div>
+    <div class="boss-track"><div class="boss-trail" id="boss-trail" style="width:100%"></div><div class="boss-fill" id="boss-fill"></div></div>
   </div>
 
   <!-- Non-blocking Micro-Story Subtitle Toast -->
@@ -1581,6 +1662,7 @@
           <button class="btn-icon" id="btn-title-hangar" title="영구 메타 강화·기체·난이도 선택" style="border-color:rgba(251,191,36,0.5);color:#fde047;">⚙ 메타 격납고</button>
           <button class="btn-icon" id="btn-title-guide" title="조작법·유물 가이드 열기 (H)">🎓 조작 · 유물</button>
           <button class="btn-icon" id="btn-title-auth" title="클라우드 계정 로그인 · 세이브 동기화" style="border-color:rgba(34,211,238,0.55);color:#67e8f9;">👤 로그인</button>
+          <button class="btn-icon" id="btn-title-feedback" title="추가하고 싶은 기능·아이디어 건의하기" style="border-color:rgba(251,191,36,0.45);color:#fde047;">💡 건의함</button>
         </div>
       </header>
 
@@ -1679,11 +1761,13 @@
       </div>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
         <button class="primary-btn" id="btn-resume" title="계속하기 (ESC / P / ENTER)">▶ 계속하기</button>
-        <button class="btn-icon" id="btn-pause-reset" title="현재 판을 초기화하고 새 게임 시작" style="padding:12px 18px;font-size:14px;">↻ 처음부터</button>
+        <button class="btn-icon" id="btn-pause-lobby" title="현재 판을 종료하고 로비로 이동" style="padding:12px 14px;font-size:13px;border-color:rgba(34,211,238,0.45);color:#67e8f9;">🏠 로비로</button>
+        <button class="btn-icon" id="btn-pause-reset" title="현재 판을 초기화하고 새 게임 시작" style="padding:12px 14px;font-size:13px;">↻ 처음부터</button>
         <button class="btn-icon" id="btn-pause-guide" title="유물 및 기본 조작 가이드 열기 (H)" style="padding:10px 14px;font-size:12.5px;flex:1;">❓ 유물·조작 가이드</button>
         <button class="btn-icon" id="btn-pause-tut" title="기본 조작 4단계 실습 튜토리얼 다시 시작" style="padding:10px 14px;font-size:12.5px;flex:1;">🎓 기본 튜토리얼</button>
         <button class="btn-icon" id="btn-reduce-fx" title="화면 진동 및 강렬한 플래시 효과 약화 전환 (F)" aria-pressed="false" style="padding:10px 12px;font-size:12px;flex:1;">✨ 진동·플래시 약화: OFF</button>
         <button class="btn-icon" id="btn-pause-fullscreen" title="전체화면 전환" aria-pressed="false" style="padding:10px 12px;font-size:12px;flex:1;">⛶ 전체화면: OFF</button>
+        <button class="btn-icon hidden" id="btn-pause-classic" title="장착 중인 이동 유물을 해제하고 기본 이동으로 복귀" style="padding:10px 12px;font-size:12px;width:100%;border-color:rgba(94,234,212,0.5);color:#5eead4;">⚓ 기본 테더 기동으로 복귀 (유물 해제)</button>
       </div>
     </div>
   </div>
@@ -1785,9 +1869,11 @@
         </div>
       </div>
       <div class="shard-reward-pill" id="over-shard-reward">◈ 크로노 샤드 +0 (보유: 0)</div>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center;">
-        <button class="primary-btn" id="btn-retry" title="다시 출격 (ENTER / SPACE / R)">↻ 다시 출격</button>
-        <button class="btn-icon" id="btn-over-hangar" title="영구 메타 강화·기체·난이도 선택" style="padding:12px 16px;font-size:13.5px;border-color:rgba(251,191,36,0.5);color:#fde047;">⚙ 메타 격납고</button>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center;">
+        <button class="primary-btn" id="btn-over-lobby" title="로비 화면으로 돌아가기 (ENTER / SPACE)">🏠 로비로 돌아가기</button>
+        <button class="btn-icon" id="btn-retry" title="로비를 거치지 않고 바로 재출격 (R)" style="padding:11px 14px;font-size:13px;">↻ 바로 재출격</button>
+        <button class="btn-icon" id="btn-over-hangar" title="영구 메타 강화·기체·난이도 선택" style="padding:11px 14px;font-size:13px;border-color:rgba(251,191,36,0.5);color:#fde047;">⚙ 격납고</button>
+        <button class="btn-icon" id="btn-over-feedback" title="플레이 중 떠오른 기능·개선 아이디어 남기기" style="padding:11px 13px;font-size:13px;border-color:rgba(94,234,212,0.5);color:#5eead4;">💡 건의함</button>
       </div>
     </div>
     <div class="copyright-footer">© 2026 Shin Seungbin. All Rights Reserved.</div>
@@ -1908,6 +1994,30 @@
       <div class="auth-status" id="auth-status-msg" role="status" aria-live="polite"></div>
     </div>
   </div>
+
+  <!-- User Feature Suggestion / Feedback Overlay -->
+  <div class="overlay hidden" id="overlay-feedback" role="dialog" aria-modal="true" aria-labelledby="fb-title">
+    <div class="card fb-card">
+      <div class="logo-tag" style="color:#5eead4;border-color:rgba(94,234,212,0.45);background:rgba(94,234,212,0.12);">PLAYER FEEDBACK · IDEA BOX</div>
+      <h2 id="fb-title" style="font-size:20px;font-weight:900;margin-bottom:4px;">💡 추가 기능 · 아이디어 건의함</h2>
+      <p style="font-size:12px;color:#94a3b8;line-height:1.45;">플레이하면서 추가되었으면 하는 유물, 밸런스, UI 아이디어를 적어두세요. 로그인 시 클라우드에도 함께 저장되며 한 번에 복사해 전달할 수 있습니다.</p>
+      <div class="fb-cats" id="fb-cats">
+        <button type="button" class="fb-cat-btn active" data-cat="⚔️ 전투/밸런스">⚔️ 전투/밸런스</button>
+        <button type="button" class="fb-cat-btn" data-cat="✨ 신규 유물/모듈">✨ 신규 유물/모듈</button>
+        <button type="button" class="fb-cat-btn" data-cat="📱 모바일/UI">📱 모바일/UI</button>
+        <button type="button" class="fb-cat-btn" data-cat="🐛 버그 제보">🐛 버그 제보</button>
+        <button type="button" class="fb-cat-btn" data-cat="💡 기타 아이디어">💡 기타</button>
+      </div>
+      <textarea class="save-textarea" id="fb-text" style="height:74px;" placeholder="예: 보스전 2페이즈에 새로운 레이저 패턴을 추가해 주세요 / 모바일 조이스틱 크기를 조절하고 싶어요"></textarea>
+      <div class="sys-btn-row" style="margin-top:8px;">
+        <button type="button" class="primary-btn" id="btn-fb-submit" style="padding:9px 14px;font-size:12.5px;flex:1;">📨 건의 저장</button>
+        <button type="button" class="sys-btn" id="btn-fb-copy">📋 전체 복사</button>
+        <button type="button" class="sys-btn" id="btn-fb-close">닫기</button>
+      </div>
+      <div class="sys-status" id="fb-status" role="status" aria-live="polite"></div>
+      <div class="fb-list" id="fb-list"></div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -1921,12 +2031,12 @@
   // 첫 화면 자동 로그인(Google·이메일) 및 PC↔모바일 실시간 세이브 동기화가 작동합니다.
   // =========================================================================
   const FIREBASE_CONFIG = {
-    apiKey: "AIzaSyCNvg0mJ9A3Fd56yJZaKR2omJwYz6gTt3s",
-    authDomain: "chrono-tether.firebaseapp.com",
-    projectId: "chrono-tether",
-    storageBucket: "chrono-tether.firebasestorage.app",
-    messagingSenderId: "978373108243",
-    appId: "1:978373108243:web:6d90d2cac589d9822595e6"
+    apiKey: "",
+    authDomain: "",
+    projectId: "",
+    storageBucket: "",
+    messagingSenderId: "",
+    appId: ""
   };
 
   const canvas = document.getElementById('canvas');
@@ -2665,16 +2775,17 @@
   }
 
   const TUT_STEPS = [
-    { badge: '🎓 기본 조작 튜토리얼 · 1 / 4 (이동)', body: '<span class="kbd">WASD</span> 또는 <span class="kbd">방향키</span>로 아레나를 이동해 보세요!', sub: '모바일·터치 환경에서는 화면을 드래그해 이동합니다. (튜토리얼 중 받는 피해 -50%)' },
-    { badge: '🎓 기본 조작 튜토리얼 · 2 / 4 (앵커 투척)', body: '<span class="kbd">좌클릭</span>으로 원하는 위치에 <b>시간 앵커</b>를 꽂아 보세요!', sub: '적 너머에 앵커를 꽂으면 사슬이 이어집니다. 추후 모듈로 앵커를 2개 이상 늘리면 삼각형 결계가 열립니다!' },
-    { badge: '🎓 기본 조작 튜토리얼 · 3 / 4 (강제 회수 폭발)', body: '<span class="kbd">SPACE</span>를 눌러 앵커를 <b>즉시 회수 폭발</b>시켜 보세요!', sub: '사슬과 결계 안의 적을 한꺼번에 끌어당겨 강력한 연쇄 폭발 피해를 입힙니다.' },
-    { badge: '🎓 기본 조작 튜토리얼 · 4 / 4 (위상 대시)', body: '<span class="kbd">우클릭</span> 또는 <span class="kbd">SHIFT</span>로 <b>무적 위상 대시</b>를 사용해 보세요!', sub: '적의 탄막이나 포위를 순간 무적으로 빠져나갑니다. 완료 시 보너스 +100점!' }
+    { badge: '🎓 기본 조작 튜토리얼 · 1 / 5 (이동)', body: '<span class="kbd">WASD</span> 또는 <span class="kbd">방향키</span>로 아레나를 이동해 보세요!', sub: '모바일·터치 환경에서는 화면을 드래그해 이동합니다. (튜토리얼 중 받는 피해 -50%)' },
+    { badge: '🎓 기본 조작 튜토리얼 · 2 / 5 (앵커 투척)', body: '<span class="kbd">좌클릭</span>으로 원하는 위치에 <b>시간 앵커</b>를 꽂아 보세요!', sub: '적 너머에 앵커를 꽂으면 사슬이 이어집니다. 추후 모듈로 앵커를 2개 이상 늘리면 삼각형 결계가 열립니다!' },
+    { badge: '🎓 기본 조작 튜토리얼 · 3 / 5 (강제 회수 폭발)', body: '<span class="kbd">SPACE</span>를 눌러 앵커를 <b>즉시 회수 폭발</b>시켜 보세요!', sub: '사슬과 결계 안의 적을 한꺼번에 끌어당겨 강력한 연쇄 폭발 피해를 입힙니다.' },
+    { badge: '🎓 기본 조작 튜토리얼 · 4 / 5 (위상 대시)', body: '<span class="kbd">우클릭</span> 또는 <span class="kbd">SHIFT</span>로 <b>무적 위상 대시</b>를 사용해 보세요!', sub: '적의 탄막이나 포위를 순간 무적으로 빠져나갑니다.' },
+    { badge: '🎓 기본 조작 튜토리얼 · 5 / 5 (궁극기: 오메가 노바)', body: '오메가 게이지가 100% 찼습니다! <span class="kbd">Q</span> 또는 상단 <b>🌌 오메가 버튼</b>을 눌러 궁극기를 발동해 보세요!', sub: '발동 시 주변 적탄을 소거하고 화면 전체의 적을 빙결·광역 타격합니다. 완료 시 보너스 +100점!' }
   ];
 
   function startBasicTutorial(force = false) {
     if (!G) return;
     if (!force && tutDone) {
-      G.tut = { active: false, step: 4, moved: 0, anchors: 0, snapped: false, dashed: false, doneTimer: 0 };
+      G.tut = { active: false, step: 5, moved: 0, anchors: 0, snapped: false, dashed: false, doneTimer: 0 };
       if (tutBanner) tutBanner.classList.add('hidden');
       return;
     }
@@ -2693,7 +2804,7 @@
       tutStepBadge.textContent = '🎉 기본 조작 마스터!';
       tutBody.innerHTML = '준비 완료! 이제 <b>보스 처치</b>로 얻는 <b>전설 이동 유물</b>과 <b>모듈 융합</b>을 모아보세요.';
       tutSub.textContent = '언제든 상단 [❓ 조작법] 버튼이나 H 키로 기본·유물 조작 가이드를 다시 볼 수 있습니다.';
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 5; i++) {
         const d = document.getElementById('tut-dot-' + i);
         if (d) { d.classList.remove('active'); d.classList.add('done'); }
       }
@@ -2703,7 +2814,7 @@
     tutStepBadge.textContent = s.badge;
     tutBody.innerHTML = s.body;
     tutSub.textContent = s.sub;
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 5; i++) {
       const d = document.getElementById('tut-dot-' + i);
       if (!d) continue;
       d.classList.toggle('done', i < G.tut.step);
@@ -2714,6 +2825,10 @@
   function advanceTutorialStep() {
     if (!G || !G.tut || !G.tut.active) return;
     G.tut.step += 1;
+    if (G.tut.step === 4) {
+      G.omega = 100;
+      addFloat(G.player.x, G.player.y - 34, '🌌 오메가 체험 충전 100%! [Q]로 발동!', '#f472b6', 16);
+    }
     playTone(660 + G.tut.step * 110, 880 + G.tut.step * 130, 0.14, 'triangle', 0.12);
     if (G.tut.step >= TUT_STEPS.length) {
       G.tut.doneTimer = 3.0;
@@ -3797,7 +3912,7 @@
         const d = Math.hypot(dx, dy) || 1;
         const ix = dx / d, iy = dy / d;
         if (isPerfect) {
-          p.perfectInvuln = 1.45 + modLv('twin') * 0.25;
+          p.perfectInvuln = 0.42 + modLv('twin') * 0.06;
           p.flightArmor = 1;
           p.flightArmorTimer = p.perfectInvuln;
           const plungeSp = Math.min(hs.maxSpeed * 1.75, Math.max(860, sp * 1.42));
@@ -3825,7 +3940,7 @@
         }
       } else if (isPerfect) {
         // PERFECT RELEASE! Invincible + Hyper-Slingshot Boost!
-        p.perfectInvuln = 1.45 + modLv('twin') * 0.25;
+        p.perfectInvuln = 0.42 + modLv('twin') * 0.06;
         p.flightArmor = 1;
         p.flightArmorTimer = p.perfectInvuln;
         const boostSp = Math.min(hs.maxSpeed * 1.65, Math.max(480, sp * 1.28));
@@ -4092,7 +4207,7 @@
         p.vx = utx * dir * whipSp;
         p.vy = uty * dir * whipSp;
         p.boostOverdrive = 0.75;
-        p.perfectInvuln = Math.min(2.8, (p.perfectInvuln || 0) > 0 ? p.perfectInvuln + 0.65 : 0.85);
+        p.perfectInvuln = Math.min(0.85, (p.perfectInvuln || 0) > 0 ? p.perfectInvuln + 0.20 : 0.30);
         SFX.overcharge();
         G.shake = Math.max(G.shake, 8);
         pushRing(p.x, p.y, 95, 0.25, 'rgba(167, 139, 250, ');
@@ -4119,7 +4234,7 @@
         p.vx = (mdx / md) * jetSp;
         p.vy = (mdy / md) * jetSp;
         p.boostOverdrive = 0.60;
-        p.perfectInvuln = Math.min(2.8, (p.perfectInvuln || 0) > 0 ? p.perfectInvuln + 0.50 : 0.65);
+        p.perfectInvuln = Math.min(0.75, (p.perfectInvuln || 0) > 0 ? p.perfectInvuln + 0.16 : 0.24);
         SFX.dash();
         G.shake = Math.max(G.shake, 6);
         pushRing(p.x, p.y, 76, 0.22, 'rgba(56, 189, 248, ');
@@ -4252,7 +4367,10 @@
     const _hasAtaraxia = _metaB.wilds && _metaB.wilds.includes('ataraxia');
     const _ataMult = _hasAtaraxia ? (1 + ((G.rerolls || 0) + (G.banishes || 0)) * 0.04) : 1;
     const _anomDmg = (G.anomaly && G.anomaly.id === 'gravwell') ? 1.20 : 1;
-    const _totMult = _metaB.dmgMult * _resB.dmgMult * (_hasGlass ? 1.65 : 1) * _ataMult * _anomDmg;
+    const _ocMult = 1 + (G.overclocks || 0) * 0.14 + (G.maxOverclocks || 0) * 0.24;
+    const _slingBossMult = (e.isBoss && activeRelic() === 'slingshot') ? 1.24 : 1;
+    const _classicMult = 1 + (G.classicBonus || 0);
+    const _totMult = _metaB.dmgMult * _resB.dmgMult * (_hasGlass ? 1.65 : 1) * _ataMult * _anomDmg * _ocMult * _slingBossMult * _classicMult;
     let finalDmg = _totMult === 1 ? dmg : Math.max(1, Math.round(dmg * _totMult));
     if (G.anomaly && G.anomaly.id === 'bloodmoon' && Math.random() < 0.15) {
       finalDmg = Math.round(finalDmg * 1.45);
@@ -4321,10 +4439,27 @@
       // Multi-Kill Dopamine Chain & Capped Dynamic Hitstop
       G.multiKillStreak = (G.multiKillTimer > 0 ? (G.multiKillStreak || 0) : 0) + 1;
       G.multiKillTimer = 1.15;
-      G.omega = Math.min(100, (G.omega || 0) + (e.isBoss ? 35 : (fromSnap ? 4.5 : 2.2)));
+      G.omega = Math.min(100, (G.omega || 0) + (e.isBoss ? 12 : (fromSnap ? 1.2 : 0.65)));
+      if (fromSnap && G.multiKillStreak >= 2 && G.multiKillStreak <= 8) {
+        const _scale = [523, 587, 659, 784, 880, 1046, 1175];
+        playTone(_scale[(G.multiKillStreak - 2) % _scale.length], _scale[(G.multiKillStreak - 1) % _scale.length], 0.07, 'sine', 0.04);
+      }
+      if (fromSnap && G.anchors && G.anchors.length >= 2 && G.player && !G.player.dead) {
+        G.player.hp = Math.min(G.player.maxHp, G.player.hp + 1.5);
+      }
       if (e.isBoss) {
         unlockAchievement('first_boss');
         if (metaState.wilds && metaState.wilds.length > 0) unlockAchievement('wild_clear');
+        const _bossDur = (G.time || 0) - (e._spawnedAt || G.time || 0);
+        if (_bossDur > 0 && _bossDur <= 15.0) {
+          metaState.shards += 25;
+          saveMetaState();
+          G.player.hp = Math.min(G.player.maxHp, G.player.hp + 30);
+          G.omega = Math.min(100, (G.omega || 0) + 12);
+          G.score += 600;
+          addFloat(e.x, e.y - 42, `⚡ 보스 속전속결! (${_bossDur.toFixed(1)}s) ◈+25`, '#fde047', 18);
+          showStoryToast(`⚡ 보스 속전속결 보너스 (${_bossDur.toFixed(1)}초 처치) · 샤드 +25 · HP +30`, '#fde047', 3000);
+        }
       }
       if (G.multiKillStreak >= 10) unlockAchievement('streak_10');
       if (G.multiKillStreak === 3 || G.multiKillStreak === 6 || G.multiKillStreak === 10) {
@@ -4502,7 +4637,10 @@
   function spawnEnemy(type, x, y) {
     const w = G.wave;
     const _mb = getMetaBonuses();
-    const hpScale = (1 + Math.min(w - 1, 9) * 0.22 + Math.max(0, w - 10) * 0.16) * _mb.enemyHpMult;
+    const _endlessDepth = Math.max(0, w - 15);
+    const _endlessHpMult = _endlessDepth > 0 ? Math.pow(1.24, _endlessDepth) : 1;
+    const _endlessSpdMult = _endlessDepth > 0 ? (1 + Math.min(0.95, _endlessDepth * 0.065)) : 1;
+    const hpScale = (1 + Math.min(w - 1, 9) * 0.22 + Math.max(0, w - 10) * 0.16) * _mb.enemyHpMult * _endlessHpMult;
     if (x == null || y == null) {
       const side = Math.floor(Math.random() * 4);
       const pad = 34;
@@ -4513,7 +4651,7 @@
     }
 
     const defs = {
-      chaser:   { r: 14, hp: 36, speed: 122, color: '#fb7185', score: 25, xp: 10 },
+      chaser:   { r: 14, hp: 36, speed: 122 * _endlessSpdMult, color: '#fb7185', score: 25, xp: 10 },
       mini:     { r: 9,  hp: 16, speed: 175, color: '#fda4af', score: 12, xp: 5 },
       sniper:   { r: 15, hp: 44, speed: 78,  color: '#c084fc', score: 45, xp: 16, shootCd: 2.2 },
       splitter: { r: 18, hp: 66, speed: 88,  color: '#fb923c', score: 55, xp: 18 },
@@ -4565,18 +4703,22 @@
     const arch = archetypes[(tier - 1) % archetypes.length];
     const activeFus = FUSIONS.filter(f => hasFusion(f.id)).length + MYTHIC_FUSIONS.filter(m => hasMythic(m.id)).length * 2;
     const buildScale = 1 + Math.min(0.75, activeFus * 0.09);
-    const maxHp = Math.round(2150 * Math.pow(1.42, tier - 1) * arch.hpMult * buildScale);
+    const _ebDepth = Math.max(0, G.wave - 15);
+    const _ebHpMult = _ebDepth > 0 ? Math.pow(1.28, _ebDepth) : 1;
+    const _ebSpdMult = _ebDepth > 0 ? (1 + Math.min(0.75, _ebDepth * 0.055)) : 1;
+    const maxHp = Math.round(2150 * Math.pow(1.42, tier - 1) * arch.hpMult * buildScale * _ebHpMult);
     const boss = {
       type: 'boss', isBoss: true,
       archetype: arch.id,
       x: W * 0.5, y: 120, r: arch.r,
       hp: maxHp, maxHp,
-      speed: (72 + tier * 10) * arch.spdMult,
+      speed: (72 + tier * 10) * arch.spdMult * _ebSpdMult,
       color: arch.color, score: 500 + tier * 150, xp: 120 + tier * 25,
       phaseTimer: 0, spiralAngle: 0,
       flash: 0, stun: 0, burnTick: 0, dead: false
     };
     G.enemies.push(boss);
+    boss._spawnedAt = G.time || 0;
     G.boss = boss;
     G.shake = Math.max(G.shake, 9);
     pushRing(boss.x, boss.y, 185, 0.42, arch.id === 'titan' ? 'rgba(168, 85, 247, ' : (arch.id === 'archon' ? 'rgba(6, 182, 212, ' : 'rgba(244, 63, 94, '));
@@ -4615,20 +4757,23 @@
     if (p.perfectInvuln > 0) return 0;
     if (p.overheatStun > 0) return 1;
     const hs = getHookStats();
-    if (Math.hypot(p.vx || 0, p.vy || 0) >= hs.immuneThreshold) return 0;
+    if (Math.hypot(p.vx || 0, p.vy || 0) >= hs.immuneThreshold) return 0.55;
     if (G && G.orbitPivot) {
-      const red = clamp(p.overheat / 0.95, 0, 1) * 0.55;
+      const red = clamp(p.overheat / 0.95, 0, 1) * 0.30;
       return 1 - red;
     }
     if (p.flightArmorTimer > 0) {
-      return 1 - clamp(p.flightArmor, 0, 0.65);
+      return 1 - clamp(p.flightArmor, 0, 0.35);
     }
     return 1;
   }
 
   function damagePlayer(amount) {
+    if (G && G.wave > 15) {
+      amount = Math.round(amount * (1 + (G.wave - 15) * 0.15));
+    }
     if (godMode) return;
-    if (G.tut && G.tut.active && G.tut.step < 4) amount = Math.max(1, Math.round(amount * 0.5));
+    if (G.tut && G.tut.active && G.tut.step < 5) amount = Math.max(1, Math.round(amount * 0.5));
     const p = G.player;
     if (p.invuln > 0) return;
     if (activeRelic() === 'slingshot') {
@@ -4772,6 +4917,17 @@
     draftReroll.style.display = 'none';
 
     const choices = RELICS.map(r => ({ kind: 'relic', data: r }));
+    if (activeRelic() !== null) {
+      choices.push({
+        kind: 'relic_classic',
+        data: {
+          id: 'classic',
+          name: '기본 테더 기동 (오리지널 복귀)',
+          desc: '전설 이동 유물을 해제하고 원래의 자유 이동 + 삼각형 테더 회수 방식으로 복귀합니다. (복귀 보너스: HP +30 · 최대 HP +15 · 스냅 화력 +12%)',
+          tag: '기본 기동 복귀 · 스냅 화력 +12%'
+        }
+      });
+    }
     G.draftChoices = choices;
     draftGrid.innerHTML = '';
     choices.forEach((c, idx) => {
@@ -4916,6 +5072,16 @@
           <div class="draft-desc">${f.desc}</div>
           <div class="draft-tag" style="color:#fde047;">[${idx + 1}] ${mPartner ? `2차 신화 예고: ${mPartner}` : '황금 시너지 진화'}</div>
         `;
+      } else if (c.kind === 'relic_classic') {
+        const r = c.data;
+        card.className = 'draft-card';
+        card.style.borderColor = 'rgba(94, 234, 212, 0.65)';
+        card.innerHTML = `
+          <div class="draft-icon" style="font-size:26px;">⚓</div>
+          <div class="draft-name"><span>${r.name}</span><span class="lv" style="color:#5eead4;background:rgba(94,234,212,0.18);">🔄 기본 복귀</span></div>
+          <div class="draft-desc">${r.desc}</div>
+          <div class="draft-tag" style="color:#5eead4;">[${idx + 1}] ${r.tag}</div>
+        `;
       } else if (c.kind === 'relic') {
         const r = c.data;
         card.className = 'draft-card relic';
@@ -4929,6 +5095,10 @@
         const m = c.data;
         const lv = modLv(m.id);
         const synName = hasSynergyPartner(m.id);
+        const _nextLv = lv + 1;
+        const _ocBadge = (_nextLv === 3)
+          ? '<span class="syn-badge" style="color:#fde047;border-color:#f59e0b;background:rgba(245,158,11,0.18);">⚡ Lv.3 오버클럭</span>'
+          : ((_nextLv === 5) ? '<span class="syn-badge" style="color:#fbcfe8;border-color:#ec4899;background:rgba(236,72,153,0.2);">🌟 MAX 오버클럭</span>' : '');
         const hookBonusMap = {
           multishot: '🪐 후크 변환: 최고 속도 +55px/s · 충돌 반경 +8px',
           twin: '🪐 후크 변환: 박치기 피해 +30% · 고속 면역 기준 -35px/s',
@@ -4954,7 +5124,7 @@
           : `<span class="lv">LV ${lv + 1}</span>`;
         card.innerHTML = `
           <div class="draft-icon">${renderIconSvg(m.id, 30)}</div>
-          <div class="draft-name"><span>${m.name}${synName ? '<span class="syn-badge">⚡ 시너지</span>' : ''}</span>${lvPill}</div>
+          <div class="draft-name"><span>${m.name}${synName ? '<span class="syn-badge">⚡ 시너지</span>' : ''}${_ocBadge}</span>${lvPill}</div>
           <div class="draft-desc">${m.desc(lv)}${hookNote}</div>
           <div class="draft-tag">[${idx + 1}] ${synName ? `진화 예고: ${synName}` : m.tag}</div>
         `;
@@ -5047,6 +5217,16 @@
       spawnParticles(G.player.x, G.player.y, '#fde047', reduceFx ? 6 : 18, 240, 3.4);
       showStoryToast(`✨ 1차 황금 융합 완성: ${c.data.icon} ${c.data.name}`, 'rgba(251, 191, 36, 0.75)', 2800);
       addFloat(G.player.x, G.player.y - 28, `✨ ${c.data.name} 진화!`, '#fde047', 18);
+    } else if (c.kind === 'relic_classic') {
+      G.relic = null;
+      G.anchors = [];
+      G.classicBonus = (G.classicBonus || 0) + 0.12;
+      G.player.maxHp += 15;
+      G.player.hp = Math.min(G.player.maxHp, G.player.hp + 30);
+      pushRing(G.player.x, G.player.y, 130, 0.32, 'rgba(94, 234, 212, ');
+      playTone(440, 660, 0.14, 'triangle', 0.08);
+      addFloat(G.player.x, G.player.y - 28, '⚓ 기본 기동 복귀! +30 HP · 스냅 +12%', '#5eead4', 17);
+      showStoryToast('⚓ 기본 테더 기동으로 복귀했습니다 (최대 HP +15 · 화력 +12%)', '#5eead4', 2600);
     } else if (c.kind === 'relic') {
       if (G.relic === c.data.id) {
         G.player.hp = Math.min(G.player.maxHp, G.player.hp + 35);
@@ -5065,13 +5245,33 @@
     } else {
       const m = c.data;
       G.mods[m.id] = (G.mods[m.id] || 0) + 1;
+      const _newModLv = G.mods[m.id];
       if (m.id === 'aegis') {
         G.player.maxHp += 25;
         G.player.hp = Math.min(G.player.maxHp, G.player.hp + 30);
         G.player.shield = true;
       }
-      playTone(520, 780, 0.09, 'triangle', 0.06);
-      addFloat(G.player.x, G.player.y - 26, `${m.icon} ${m.name} UP!`, '#fbbf24', 16);
+      if (_newModLv === 3) {
+        G.overclocks = (G.overclocks || 0) + 1;
+        G.omega = Math.min(100, (G.omega || 0) + 6);
+        playTone(587, 880, 0.14, 'triangle', 0.08);
+        playTone(880, 1175, 0.12, 'sine', 0.05);
+        pushRing(G.player.x, G.player.y, 130, 0.34, 'rgba(253, 224, 71, ');
+        addFloat(G.player.x, G.player.y - 34, `⚡ ${m.name} Lv.3 OVERCLOCK! 화력 +14%`, '#fde047', 17);
+        showStoryToast(`⚡ 오버클럭 활성: ${m.name} (전체 화력 +14% · 오메가 +15%)`, '#fde047', 2600);
+      } else if (_newModLv === 5) {
+        G.maxOverclocks = (G.maxOverclocks || 0) + 1;
+        G.player.maxHp += 15;
+        G.player.hp = Math.min(G.player.maxHp, G.player.hp + 20);
+        G.omega = Math.min(100, (G.omega || 0) + 10);
+        playTone(659, 1318, 0.18, 'triangle', 0.09);
+        pushRing(G.player.x, G.player.y, 165, 0.4, 'rgba(244, 114, 182, ');
+        addFloat(G.player.x, G.player.y - 38, `🌟 ${m.name} MAX OVERCLOCK! 화력 +24%`, '#f472b6', 18);
+        showStoryToast(`🌟 MAX 오버클럭: ${m.name} (화력 +24% · 최대 HP +15)`, '#f472b6', 2800);
+      } else {
+        playTone(520, 780, 0.09, 'triangle', 0.06);
+        addFloat(G.player.x, G.player.y - 26, `${m.icon} ${m.name} UP!`, '#fbbf24', 16);
+      }
     }
     renderModulesStrip();
     clearInputs();
@@ -5348,6 +5548,7 @@
     if (state !== 'playing' || !G || !G.player || (G.omega || 0) < 100) return;
     G.omega = 0;
     G.omegaUses = (G.omegaUses || 0) + 1;
+    if (G.tut && G.tut.active && G.tut.step === 4) advanceTutorialStep();
     const p = G.player;
     p.invuln = Math.max(p.invuln || 0, 1.25);
     G.shake = Math.max(G.shake, 16);
@@ -5467,7 +5668,27 @@
     bossBarWrap.classList.remove('show');
     syncRelicHintBar();
     overlayOver.classList.remove('hidden');
-    document.getElementById('btn-retry')?.focus?.();
+    document.getElementById('btn-over-lobby')?.focus?.();
+  }
+
+  function returnToLobby() {
+    clearInputs();
+    state = 'title';
+    if (typeof stopBGM === 'function') stopBGM();
+    overlayOver?.classList?.add?.('hidden');
+    overlayVictory?.classList?.add?.('hidden');
+    overlayPause?.classList?.add?.('hidden');
+    overlayDraft?.classList?.add?.('hidden');
+    overlayDev?.classList?.add?.('hidden');
+    if (overlayGuide) overlayGuide.classList.add('hidden');
+    if (overlayCodex) overlayCodex.classList.add('hidden');
+    bossBarWrap?.classList?.remove?.('show');
+    if (tutBanner) tutBanner.classList.add('hidden');
+    overlayTitle?.classList?.remove?.('hidden');
+    if (typeof renderLobbyState === 'function') renderLobbyState();
+    if (typeof updateAuthLobbyBadge === 'function') updateAuthLobbyBadge();
+    syncRelicHintBar();
+    document.getElementById('btn-start')?.focus?.();
   }
 
   function startNewGame() {
@@ -5508,6 +5729,8 @@
     const p = G.player;
     const hpRatio = clamp(p.hp / p.maxHp, 0, 1);
     hpFill.style.width = `${hpRatio * 100}%`;
+    const _hpTrail = document.getElementById('hp-trail');
+    if (_hpTrail) _hpTrail.style.width = `${hpRatio * 100}%`;
     hpFill.style.background = hpRatio <= 0.30 ? 'linear-gradient(90deg, #f43f5e, #fb7185)' : '';
     hpFill.style.boxShadow = hpRatio <= 0.30 ? '0 0 12px rgba(244, 63, 94, 0.95)' : '';
     hpText.textContent = `${Math.ceil(p.hp)}/${p.maxHp}`;
@@ -5548,13 +5771,19 @@
       playTone(988, 1318, 0.18, 'sine', 0.045);
       showStoryToast('👑 최고 점수 기록 경신!', '#fde047', 2600);
     }
-    scoreText.textContent = isNewBestNow ? `👑 ${G.score.toLocaleString()}` : G.score.toLocaleString();
+    if (typeof G.displayScore !== 'number') G.displayScore = G.score;
+    const _sDiff = G.score - G.displayScore;
+    if (Math.abs(_sDiff) <= 2) G.displayScore = G.score;
+    else G.displayScore += Math.ceil(_sDiff * 0.28);
+    scoreText.textContent = isNewBestNow ? `👑 ${G.displayScore.toLocaleString()}` : G.displayScore.toLocaleString();
     scoreText.style.color = isNewBestNow ? '#fde047' : '';
     scoreText.title = isNewBestNow ? '현재 최고 점수 경신 중!' : (bestScore > 0 ? `최고 점수까지 ${Math.max(0, bestScore - G.score).toLocaleString()}점 남음` : '현재 점수');
 
     if (G.boss && !G.boss.dead) {
       const pct = clamp((G.boss.hp / G.boss.maxHp) * 100, 0, 100);
       bossFill.style.width = `${pct}%`;
+      const _bossTrail = document.getElementById('boss-trail');
+      if (_bossTrail) _bossTrail.style.width = `${pct}%`;
       bossBarWrap.setAttribute?.('aria-valuenow', String(Math.ceil(pct)));
       bossBarWrap.title = `${G.boss.name || 'BOSS'} 체력 ${Math.ceil(G.boss.hp).toLocaleString()} / ${Math.ceil(G.boss.maxHp).toLocaleString()}${pct <= 50 ? ' (2페이즈 광폭화)' : ''}`;
       bossFill.style.boxShadow = pct <= 25 ? '0 0 14px rgba(244, 63, 94, 0.95)' : '';
@@ -5631,6 +5860,10 @@
     if (G.waveTimer >= G.waveDuration && !G.boss) {
       G.wave += 1;
       G.waveTimer = 0;
+      if (G.wave > 15) {
+        const _ed = G.wave - 15;
+        showStoryToast(`🔥 무한 오버드라이브 Lv.${_ed}! 적 HP ×${Math.pow(1.24, _ed).toFixed(2)} · 속도 +${Math.round(Math.min(95, _ed * 6.5))}% · 피해 +${_ed * 15}%`, '#fb7185', 3200);
+      }
       if (G.wave >= 10 && getMetaBonuses().ship.id === 'reaper') unlockAchievement('reaper_10');
       if (G.wave >= 4 && G.wave % 2 === 0 && G.wave % 5 !== 0) {
         G.anomaly = WAVE_ANOMALIES[(Math.floor(G.wave / 2)) % WAVE_ANOMALIES.length];
@@ -6187,6 +6420,71 @@
     if ((G.beaconCaptures || 0) >= 2) unlockAchievement('beacon_2');
 
     // Wild Artifact: Meteor Strike every 8s
+      // Tactical Chrono Supply Pod (DRG: Survivor Drop-Pod Mechanic)
+      if (!G.supplyPods) G.supplyPods = [];
+      if (!G.supplyCrates) G.supplyCrates = [];
+      const _shouldDropPod = (G.podSpawnedWave !== G.wave) && (
+        (G.boss && !G.boss.dead && G.waveTimer >= 9.0) ||
+        (!G.boss && G.wave >= 3 && G.wave % 2 === 1 && G.waveTimer >= 11.0)
+      );
+      if (_shouldDropPod) {
+        G.podSpawnedWave = G.wave;
+        const _tx = (G.boss && !G.boss.dead)
+          ? clamp(G.boss.x + (Math.random() - 0.5) * 70, 95, W - 95)
+          : clamp(120 + Math.random() * (W - 240), 95, W - 95);
+        const _ty = (G.boss && !G.boss.dead)
+          ? clamp(G.boss.y + (Math.random() - 0.5) * 70, 105, H - 95)
+          : clamp(130 + Math.random() * (H - 250), 105, H - 95);
+        G.supplyPods.push({ x: _tx, y: _ty, r: 92, t: 2.0, maxT: 2.0 });
+        showStoryToast('🛰️ 크로노 보급 포드 투하! 착지 구역의 적을 분쇄합니다', '#38bdf8', 2400);
+      }
+      for (let pi = G.supplyPods.length - 1; pi >= 0; pi--) {
+        const pod = G.supplyPods[pi];
+        pod.t -= dt;
+        if (pod.t <= 0) {
+          G.supplyPods.splice(pi, 1);
+          pushRing(pod.x, pod.y, pod.r * 1.45, 0.36, 'rgba(56, 189, 248, ');
+          if (!reduceFx) {
+            spawnParticles(pod.x, pod.y, '#38bdf8', 22, 310, 3.8, 'spark');
+            G.shake = Math.max(G.shake || 0, 11);
+          }
+          playTone(135, 55, 0.22, 'sawtooth', 0.09);
+          for (const e of G.enemies) {
+            if (e.dead) continue;
+            if (dist(e.x, e.y, pod.x, pod.y) <= pod.r + (e.r || 16)) {
+              const crushDmg = e.isBoss ? (120 + G.wave * 14) : (170 + G.wave * 22);
+              damageEnemy(e, crushDmg, true, '#38bdf8');
+            }
+          }
+          G.supplyCrates.push({ x: pod.x, y: pod.y, r: 22, life: 16.0 });
+        }
+      }
+      for (let ci = G.supplyCrates.length - 1; ci >= 0; ci--) {
+        const cr = G.supplyCrates[ci];
+        cr.life -= dt;
+        if (cr.life <= 0) { G.supplyCrates.splice(ci, 1); continue; }
+        if (G.player && !G.player.dead) {
+          const _cd = dist(G.player.x, G.player.y, cr.x, cr.y);
+          if (_cd < 135 && _cd > 1) {
+            cr.x += ((G.player.x - cr.x) / _cd) * 190 * dt;
+            cr.y += ((G.player.y - cr.y) / _cd) * 190 * dt;
+          }
+        }
+        if (G.player && !G.player.dead && dist(G.player.x, G.player.y, cr.x, cr.y) <= cr.r + G.player.r + 16) {
+          G.supplyCrates.splice(ci, 1);
+          G.player.hp = Math.min(G.player.maxHp, G.player.hp + 24);
+          G.omega = Math.min(100, (G.omega || 0) + 6);
+          metaState.shards += 8;
+          saveMetaState();
+          if (G.xpOrbs) {
+            for (const o of G.xpOrbs) o.magnet = true;
+          }
+          pushRing(cr.x, cr.y, 120, 0.3, 'rgba(94, 234, 212, ');
+          playTone(523, 1046, 0.14, 'triangle', 0.08);
+          addFloat(cr.x, cr.y - 24, '📦 보급 확보! HP +24 · 자석 · ◈+8', '#5eead4', 16);
+        }
+      }
+
     if (metaState.wilds && metaState.wilds.includes('meteor')) {
       G.meteorTimer = (G.meteorTimer || 7.5) - dt;
       if (G.meteorTimer <= 0) {
@@ -6223,16 +6521,35 @@
       const bx = clamp(120 + Math.random() * (W - 240), 100, W - 100);
       const by = clamp(130 + Math.random() * (H - 260), 115, H - 100);
       G.beacons = [{ x: bx, y: by, r: 66, prog: 0, req: 2.2, life: 22, maxLife: 22 }];
-      showStoryToast('📡 시공 공급 비콘 착륙! 원 안에서 2.2초 점령 시 회복 + 샤드 +25!', 'rgba(56, 189, 248, 0.85)', 3000);
+      showStoryToast(activeRelic() === 'slingshot' ? '📡 시공 비콘 착륙! 후크 통과·앵커 연결로 원격 충전!' : '📡 시공 공급 비콘 착륙! 원 안에서 2.2초 점령 시 회복 + 샤드 +25!', 'rgba(56, 189, 248, 0.85)', 3000);
       playTone(520, 780, 0.14, 'triangle', 0.06);
     }
     if (G.beacons && G.beacons.length) {
       for (let bi = G.beacons.length - 1; bi >= 0; bi--) {
         const bc = G.beacons[bi];
         bc.life -= dt;
-        const inZone = dist(p.x, p.y, bc.x, bc.y) <= bc.r + p.r * 0.5;
-        if (inZone) {
-          bc.prog += dt;
+        const _isHook = activeRelic() === 'slingshot';
+        const _dPlayer = dist(p.x, p.y, bc.x, bc.y);
+        const inZone = _dPlayer <= bc.r + p.r * 0.5;
+        let _hookLinkActive = false;
+        if (_isHook) {
+          bc.passCd = Math.max(0, (bc.passCd || 0) - dt);
+          if (_dPlayer <= bc.r + p.r + 44 && bc.passCd <= 0) {
+            bc.prog += 0.85;
+            bc.passCd = 0.42;
+            pushRing(bc.x, bc.y, bc.r + 24, 0.24, 'rgba(56, 189, 248, ');
+            playTone(620, 880, 0.08, 'sine', 0.05);
+            addFloat(bc.x, bc.y - 26, '🪐 후크 공명 +38%!', '#38bdf8', 13);
+          }
+          if (G.anchors && G.anchors.length) {
+            for (const a of G.anchors) {
+              if (dist(a.x, a.y, bc.x, bc.y) <= bc.r + 75) { _hookLinkActive = true; break; }
+              if (pointSegDist(bc.x, bc.y, p.x, p.y, a.x, a.y) <= bc.r + 22) { _hookLinkActive = true; break; }
+            }
+          }
+        }
+        if (inZone || _hookLinkActive) {
+          bc.prog += _hookLinkActive && !inZone ? dt * 1.65 : dt;
           if (bc.prog >= bc.req) {
             G.beacons.splice(bi, 1);
             G.beaconCaptures = (G.beaconCaptures || 0) + 1;
@@ -6249,7 +6566,7 @@
             continue;
           }
         } else {
-          bc.prog = Math.max(0, bc.prog - dt * 0.35);
+          if (!_isHook) bc.prog = Math.max(0, bc.prog - dt * 0.35);
         }
         if (bc.life <= 0) {
           G.beacons.splice(bi, 1);
@@ -7383,6 +7700,47 @@
     }
 
     // Chrono Resonance Shrines (⚡)
+    if (G.supplyPods && G.supplyPods.length) {
+      for (const pod of G.supplyPods) {
+        const pct = clamp(1 - pod.t / pod.maxT, 0, 1);
+        ctx.save();
+        ctx.fillStyle = `rgba(56, 189, 248, ${0.07 + pct * 0.18})`;
+        ctx.beginPath(); ctx.arc(pod.x, pod.y, pod.r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = `rgba(253, 224, 71, ${0.45 + pct * 0.5})`;
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath(); ctx.arc(pod.x, pod.y, pod.r, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(pod.x, pod.y, pod.r * (1 - pct * 0.88), 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        ctx.font = '700 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`🛰️ 보급 ${pod.t.toFixed(1)}s`, pod.x, pod.y - pod.r - 6);
+        ctx.restore();
+      }
+    }
+    if (G.supplyCrates && G.supplyCrates.length) {
+      for (const cr of G.supplyCrates) {
+        const pulse = 1 + Math.sin((G.time || 0) * 6) * 0.12;
+        ctx.save();
+        ctx.translate(cr.x, cr.y);
+        ctx.scale(pulse, pulse);
+        ctx.fillStyle = 'rgba(14, 165, 233, 0.25)';
+        ctx.beginPath(); ctx.arc(0, 0, cr.r + 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = '#5eead4';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.rect(-13, -13, 26, 26); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        ctx.font = '900 14px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('+', 0, 1);
+        ctx.restore();
+      }
+    }
     if (G.meteors && G.meteors.length) {
       for (const mt of G.meteors) {
         const pct = clamp(1 - mt.t / mt.maxT, 0, 1);
@@ -9927,7 +10285,7 @@
     const active = isFullscreenActive();
     if (btnPauseFs) {
       btnPauseFs.textContent = active ? '⛶ 전체화면: ON' : '⛶ 전체화면: OFF';
-      btnPauseFs.setAttribute('aria-pressed', String(active));
+      btnPauseFs.setAttribute?.('aria-pressed', String(active));
     }
     if (btnHangarFs) {
       btnHangarFs.textContent = active ? '⛶ 전체화면 끄기' : '⛶ 전체화면 켜기';
@@ -10410,6 +10768,128 @@
   if (getEffectiveFirebaseConfig()) {
     ensureFirebaseInitialized();
   }
+
+  // Pause menu quick revert to classic movement
+  const btnPauseClassic = document.getElementById('btn-pause-classic');
+  btnPause?.addEventListener('click', () => {
+    if (btnPauseClassic) btnPauseClassic.classList.toggle('hidden', activeRelic() === null);
+  });
+  window.addEventListener('keydown', (e) => {
+    if ((e.code === 'Escape' || e.code === 'KeyP') && btnPauseClassic) {
+      setTimeout(() => { btnPauseClassic.classList.toggle('hidden', activeRelic() === null); }, 0);
+    }
+  });
+  btnPauseClassic?.addEventListener('click', () => {
+    if (!G || activeRelic() === null) return;
+    G.relic = null;
+    G.anchors = [];
+    btnPauseClassic.classList.add('hidden');
+    syncRelicHintBar();
+    playTone(440, 660, 0.12, 'triangle', 0.07);
+    showStoryToast('⚓ 기본 테더 기동으로 복귀했습니다!', '#5eead4', 2200);
+  });
+
+  // Feature Suggestion / Feedback Box (Local + Optional Firestore)
+  const FB_STORAGE_KEY = 'chrono_tether_feedback_v1';
+  const overlayFeedback = document.getElementById('overlay-feedback');
+  const fbTextEl = document.getElementById('fb-text');
+  const fbStatusEl = document.getElementById('fb-status');
+  const fbListEl = document.getElementById('fb-list');
+  let fbSelectedCat = '⚔️ 전투/밸런스';
+
+  function loadFeedbackItems() {
+    try {
+      const raw = localStorage.getItem(FB_STORAGE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) { return []; }
+  }
+  function saveFeedbackItems(arr) {
+    try { localStorage.setItem(FB_STORAGE_KEY, JSON.stringify(arr.slice(0, 50))); } catch (_) {}
+  }
+  function renderFeedbackList() {
+    if (!fbListEl) return;
+    const items = loadFeedbackItems();
+    if (!items.length) {
+      fbListEl.innerHTML = '<div style="font-size:11.5px;color:#64748b;text-align:center;padding:10px;">아직 등록된 건의가 없습니다. 떠오른 아이디어를 자유롭게 남겨주세요!</div>';
+      return;
+    }
+    fbListEl.innerHTML = items.map((it, idx) => (
+      `<div class="fb-item"><div><div style="font-size:10.5px;color:#fde047;font-weight:800;">${it.cat} · ${it.date}</div><div style="margin-top:2px;line-height:1.4;">${String(it.text).replace(/</g, '&lt;')}</div></div><button type="button" class="fb-del" data-fb-del="${idx}" title="삭제">✕</button></div>`
+    )).join('');
+    fbListEl.querySelectorAll('[data-fb-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.getAttribute('data-fb-del'));
+        const cur = loadFeedbackItems();
+        cur.splice(i, 1);
+        saveFeedbackItems(cur);
+        renderFeedbackList();
+      });
+    });
+  }
+  function openFeedbackModal() {
+    renderFeedbackList();
+    if (fbStatusEl) fbStatusEl.textContent = '';
+    overlayFeedback?.classList.remove('hidden');
+  }
+  function closeFeedbackModal() {
+    overlayFeedback?.classList.add('hidden');
+  }
+
+  document.getElementById('btn-title-feedback')?.addEventListener('click', openFeedbackModal);
+  document.getElementById('btn-over-lobby')?.addEventListener('click', returnToLobby);
+  document.getElementById('btn-pause-lobby')?.addEventListener('click', returnToLobby);
+  document.getElementById('btn-over-feedback')?.addEventListener('click', openFeedbackModal);
+  document.getElementById('btn-fb-close')?.addEventListener('click', closeFeedbackModal);
+  document.querySelectorAll('#fb-cats .fb-cat-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#fb-cats .fb-cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      fbSelectedCat = btn.getAttribute('data-cat') || '💡 기타';
+    });
+  });
+
+  document.getElementById('btn-fb-submit')?.addEventListener('click', async () => {
+    const txt = (fbTextEl?.value || '').trim();
+    if (!txt) {
+      if (fbStatusEl) { fbStatusEl.textContent = '건의 내용을 입력해 주세요.'; fbStatusEl.style.color = '#fb7185'; }
+      return;
+    }
+    const now = new Date();
+    const dateStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const entry = { cat: fbSelectedCat, text: txt.slice(0, 400), date: dateStr, wave: G ? G.wave : 0 };
+    const items = loadFeedbackItems();
+    items.unshift(entry);
+    saveFeedbackItems(items);
+    if (fbTextEl) fbTextEl.value = '';
+    renderFeedbackList();
+    ensureAudio(); playTone(523, 880, 0.12, 'triangle', 0.07);
+    if (fbDb && fbUser) {
+      try {
+        await fbDb.collection('feedback').add({ ...entry, uid: fbUser.uid, email: fbUser.email || '', createdAt: Date.now() });
+        if (fbStatusEl) { fbStatusEl.textContent = '✓ 건의가 로컬 및 Firebase 클라우드에 저장되었습니다!'; fbStatusEl.style.color = '#5eead4'; }
+        return;
+      } catch (_) {}
+    }
+    if (fbStatusEl) { fbStatusEl.textContent = '✓ 건의가 저장되었습니다! [전체 복사]로 바로 전달할 수 있습니다.'; fbStatusEl.style.color = '#5eead4'; }
+  });
+
+  document.getElementById('btn-fb-copy')?.addEventListener('click', async () => {
+    const items = loadFeedbackItems();
+    if (!items.length) {
+      if (fbStatusEl) { fbStatusEl.textContent = '복사할 건의 내용이 없습니다.'; fbStatusEl.style.color = '#fb7185'; }
+      return;
+    }
+    const text = items.map((it, i) => `${i + 1}. [${it.cat}] ${it.text} (${it.date})`).join('\n');
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        if (fbStatusEl) { fbStatusEl.textContent = `✓ 건의 ${items.length}건을 클립보드에 복사했습니다!`; fbStatusEl.style.color = '#5eead4'; }
+      }
+    } catch (_) {
+      if (fbStatusEl) { fbStatusEl.textContent = '복사에 실패했습니다. 브라우저 권한을 확인해 주세요.'; fbStatusEl.style.color = '#fb7185'; }
+    }
+  });
 
   btnPause.addEventListener('click', () => {
     if (state === 'playing') {
