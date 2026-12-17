@@ -183,6 +183,7 @@
     backdrop-filter: blur(7px); display: flex; align-items: center; justify-content: center;
     padding: 18px; z-index: 25;
   }
+  .hidden { display: none !important; }
   .overlay.hidden { display: none; }
   .card {
     background: linear-gradient(160deg, rgba(16, 23, 46, 0.97), rgba(9, 13, 28, 0.98));
@@ -1966,7 +1967,7 @@
 
         <button type="button" class="auth-guest-btn" id="btn-auth-guest">게스트로 바로 플레이 (이 기기에만 저장)</button>
 
-        <details class="auth-config-details hidden" id="auth-fb-config-wrap">
+        <details class="auth-config-details hidden" id="auth-fb-config-wrap" hidden>
           <summary>⚙ Firebase 연결 설정 (최초 1회)</summary>
           <p style="margin:6px 0;line-height:1.4;">index.html 상단의 <code>FIREBASE_CONFIG</code>에 넣거나, 아래에 Firebase 웹 앱 설정 JSON을 붙여넣고 저장하면 즉시 활성화됩니다.</p>
           <textarea class="save-textarea" id="auth-fb-config-input" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' spellcheck="false"></textarea>
