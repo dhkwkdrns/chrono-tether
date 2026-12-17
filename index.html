@@ -1966,7 +1966,7 @@
 
         <button type="button" class="auth-guest-btn" id="btn-auth-guest">게스트로 바로 플레이 (이 기기에만 저장)</button>
 
-        <details class="auth-config-details" id="auth-fb-config-wrap">
+        <details class="auth-config-details hidden" id="auth-fb-config-wrap">
           <summary>⚙ Firebase 연결 설정 (최초 1회)</summary>
           <p style="margin:6px 0;line-height:1.4;">index.html 상단의 <code>FIREBASE_CONFIG</code>에 넣거나, 아래에 Firebase 웹 앱 설정 JSON을 붙여넣고 저장하면 즉시 활성화됩니다.</p>
           <textarea class="save-textarea" id="auth-fb-config-input" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' spellcheck="false"></textarea>
@@ -2031,12 +2031,12 @@
   // 첫 화면 자동 로그인(Google·이메일) 및 PC↔모바일 실시간 세이브 동기화가 작동합니다.
   // =========================================================================
   const FIREBASE_CONFIG = {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    storageBucket: "",
-    messagingSenderId: "",
-    appId: ""
+    apiKey: "AIzaSyCNvg0mJ9A3Fd56yJZaKR2omJwYz6gTt3s",
+    authDomain: "chrono-tether.firebaseapp.com",
+    projectId: "chrono-tether",
+    storageBucket: "chrono-tether.firebasestorage.app",
+    messagingSenderId: "978373108243",
+    appId: "1:978373108243:web:6d90d2cac589d9822595e6"
   };
 
   const canvas = document.getElementById('canvas');
@@ -10764,8 +10764,9 @@
     setAuthStatus('저장된 Firebase 설정을 초기화했습니다.', false);
   });
 
-  // If Firebase config is already present, auto-boot PokéRogue-style login screen
-  if (getEffectiveFirebaseConfig()) {
+  // Auto-boot PokéRogue-style Firebase login on web (http/https) origins
+  const _isWebOrigin = typeof location !== 'undefined' && (location.protocol === 'https:' || location.protocol === 'http:');
+  if (getEffectiveFirebaseConfig() && _isWebOrigin) {
     ensureFirebaseInitialized();
   }
 
