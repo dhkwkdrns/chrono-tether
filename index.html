@@ -5202,7 +5202,6 @@
     if (G.tut && G.tut.active && G.tut.step < 5) amount = Math.max(1, Math.round(amount * 0.5));
     const p = G.player;
     if (p.invuln > 0) return;
-    if (G.boss && !G.boss.dead) G.boss.playerHit = true;
     if (activeRelic() === 'slingshot') {
       const scale = getSlingshotDmgScale(p);
       if (scale <= 0.01) {
@@ -5259,6 +5258,25 @@
         }
         addFloat(p.x, p.y - 42, '❄️🩸 혈전 요새 폭주! +8 HP', '#f472b6', 15);
       }
+      return;
+    }
+    // v9.27 Mark boss playerHit ONLY on actual HP loss (preserves Flawless on invuln/barrier/shield)
+    if (G.boss && !G.boss.dead) G.boss.playerHit = true;
+    // v9.27 Once-per-run Chrono Second Wind (prevents sudden W5+/Boss one-shot without inflating early HP)
+    if (p.hp - amount <= 0 && !G.secondWindUsed && (G.wave >= 5 || (G.boss && !G.boss.dead))) {
+      G.secondWindUsed = true;
+      p.hp = Math.max(15, Math.round(p.maxHp * 0.30));
+      p.invuln = 1.6;
+      G.shake = 14;
+      G.hitFlash = 0.18;
+      SFX.overcharge();
+      pushRing(p.x, p.y, 175, 0.36, 'rgba(103, 232, 249, ');
+      spawnParticles(p.x, p.y, '#67e8f9', reduceFx ? 10 : 24, 280, 3.6, 'spark');
+      for (let bi = G.bullets.length - 1; bi >= 0; bi--) {
+        if (dist(G.bullets[bi].x, G.bullets[bi].y, p.x, p.y) <= 165) G.bullets.splice(bi, 1);
+      }
+      addFloat(p.x, p.y - 34, `⏳ 시공 역행! 위기 회생 (+${p.hp} HP)`, '#67e8f9', 17);
+      showStoryToast('⏳ 시공 역행 발동! 치명상을 되돌리고 체력 30%로 회생했습니다 (출격당 1회)', '#67e8f9', 3200);
       return;
     }
     p.hp = Math.max(0, p.hp - amount);
@@ -5480,7 +5498,8 @@
       const seen = G.draftSeenCounts[m.id] || 0;
       const miss = G.draftMissStreak[m.id] || 0;
       // Only grant synergy partner boost if still below fusion prereq (Lv < 2)
-      const synBoost = (lv < 2 && hasSynergyPartner(m.id)) ? 1.42 : 1.0;
+      const _leadsMythic = lv < 2 && FUSIONS.some(f => !hasFusion(f.id) && (f.req[0] === m.id || f.req[1] === m.id) && hasMythicPartner(f.id));
+      const synBoost = _leadsMythic ? 1.65 : ((lv < 2 && hasSynergyPartner(m.id)) ? 1.42 : 1.0);
       // Pity boost for modules not offered recently
       const pityBoost = 1 + Math.min(2.2, miss * 0.28);
       // Late-game unowned variety bonus
